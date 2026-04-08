@@ -42,6 +42,7 @@
           legacyPackages = {
             roberty-pi-system = lib.nixosSystem {
               modules = [
+                ./minimal.nix
                 ./raspberry-pi.nix
                 {
                   nixpkgs = {
