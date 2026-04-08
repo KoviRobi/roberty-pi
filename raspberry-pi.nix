@@ -40,6 +40,40 @@
         extraMeta.platforms = [ "aarch64-linux" ];
         filesToInstall = [ "u-boot.bin" ];
       };
+
+      rpiboot =
+        final.runCommand "rpiboot-${config.system.nixos.label}"
+          {
+            nativeBuildInputs = [
+              final.dosfstools
+              final.e2fsprogs
+              final.libfaketime
+              final.mtools
+              final.util-linux
+            ];
+          }
+          ''
+            mkdir "$out"
+            cp -r "${prev.rpiboot}"/bin "$out"
+            mkdir -p "$out/share/rpiboot/test"
+            cp -r \
+                "${prev.rpiboot}/share/rpiboot/mass-storage-gadget64/bootfiles.bin" \
+                "$out/share/rpiboot/test"
+            cat <<EOF >"$out/share/rpiboot/test/config.txt"
+            # Load boot.img containing the Linux initramfs for the mass-storage-gadget
+            # In signed-boot or secure-boot mode the bootloader checks the
+            # RSA signature of the ramdisk. The signature is located in boot.sig
+            boot_ramdisk=1
+            uart_2ndstage=1
+            EOF
+
+            # Populate the files intended for /boot/firmware
+            mkdir firmware
+            ${config.sdImage.populateFirmwareCommands}
+            cp -r firmware "$out"
+            ${prev.rpiboot.src}/tools/rpi-make-boot-image -a 64 -d firmware \
+                -o "$out/share/rpiboot/test/boot.img"
+          '';
     })
   ];
 
