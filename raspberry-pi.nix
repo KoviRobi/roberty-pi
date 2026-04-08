@@ -29,6 +29,20 @@
     ];
   };
 
+  # Build custom u-boot, nixpkgs currently only builds
+  # up to pi4
+  nixpkgs.overlays = [
+    # Final is the recursive/closure pkgs, prev is the non-recursive pkgs
+    (final: prev: {
+      # Add a Raspberry Pi 5 u-boot
+      ubootRaspberryPi5 = final.buildUBoot {
+        defconfig = "rpi_arm64_defconfig";
+        extraMeta.platforms = [ "aarch64-linux" ];
+        filesToInstall = [ "u-boot.bin" ];
+      };
+    })
+  ];
+
   sdImage = {
     populateFirmwareCommands =
       let
@@ -59,6 +73,11 @@
           # This line should be removed if the legacy DWC2 controller is required
           # (e.g. for USB device mode) or if USB support is not required.
           otg_mode=1
+
+          [pi5]
+          kernel=u-boot-arm64.bin
+          # Probe the PCIe x1 connector even if DET_WAKE is low
+          dtparam=pciex1
 
           [all]
           # Boot in 64-bit mode.
@@ -96,6 +115,17 @@
         cp ${pkgs.raspberrypifw}/share/raspberrypi/boot/bcm2711-rpi-400.dtb firmware/
         cp ${pkgs.raspberrypifw}/share/raspberrypi/boot/bcm2711-rpi-cm4.dtb firmware/
         cp ${pkgs.raspberrypifw}/share/raspberrypi/boot/bcm2711-rpi-cm4s.dtb firmware/
+
+        # Add pi5 specific files
+        cp ${pkgs.ubootRaspberryPi5}/u-boot.bin firmware/u-boot-arm64.bin
+        cp ${pkgs.raspberrypifw}/share/raspberrypi/boot/bcm2712-d-rpi-5-b.dtb firmware/
+        cp ${pkgs.raspberrypifw}/share/raspberrypi/boot/bcm2712-rpi-5-b.dtb firmware/
+        cp ${pkgs.raspberrypifw}/share/raspberrypi/boot/bcm2712-rpi-500.dtb firmware/
+        cp ${pkgs.raspberrypifw}/share/raspberrypi/boot/bcm2712-rpi-cm5-cm4io.dtb firmware/
+        cp ${pkgs.raspberrypifw}/share/raspberrypi/boot/bcm2712-rpi-cm5-cm5io.dtb firmware/
+        cp ${pkgs.raspberrypifw}/share/raspberrypi/boot/bcm2712-rpi-cm5l-cm4io.dtb firmware/
+        cp ${pkgs.raspberrypifw}/share/raspberrypi/boot/bcm2712-rpi-cm5l-cm5io.dtb firmware/
+        cp ${pkgs.raspberrypifw}/share/raspberrypi/boot/bcm2712d0-rpi-5-b.dtb firmware/
       '';
     populateRootCommands = ''
       mkdir -p ./files/boot
