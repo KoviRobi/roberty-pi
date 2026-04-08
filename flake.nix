@@ -1,5 +1,5 @@
 {
-  description = "Description for the project";
+  description = "Raspberry Pi configuration";
 
   inputs = {
     flake-parts.url = "github:hercules-ci/flake-parts";
@@ -8,6 +8,9 @@
 
   outputs =
     inputs@{ flake-parts, ... }:
+    let
+      inherit (inputs.nixpkgs) lib;
+    in
     flake-parts.lib.mkFlake { inherit inputs; } {
       imports = [
         # To import an internal flake module: ./other.nix
@@ -33,12 +36,28 @@
           ...
         }:
         {
-          # Per-system attributes can be defined here. The self' and inputs'
-          # module parameters provide easy access to attributes of the same
-          # system.
+          # Legacy packages allows free structure, in this case
+          # the full NixOS system
+          legacyPackages = {
+            roberty-pi-system = lib.nixosSystem {
+              modules = [
+                ./raspberry-pi.nix
+                {
+                  nixpkgs = {
+                    buildPlatform = system;
+                    hostPlatform = "aarch64-linux";
+                  };
+                  system = {
+                    stateVersion = lib.mkDefault "26.05";
+                  };
+                }
+              ];
+            };
+          };
 
-          # Equivalent to  inputs'.nixpkgs.legacyPackages.hello;
-          packages.default = pkgs.hello;
+          packages = {
+            roberty-pi = self'.legacyPackages.roberty-pi-system.config.system.build.toplevel;
+          };
         };
       flake = {
         # The usual flake attributes can be defined here, including system-
