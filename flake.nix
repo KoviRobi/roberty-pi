@@ -43,6 +43,7 @@
             roberty-pi-system = lib.nixosSystem {
               modules = [
                 inputs.nixos-hardware.nixosModules.raspberry-pi-5
+                ./minimal.nix
                 ./raspberry-pi.nix
                 {
                   nixpkgs = {
