@@ -12,7 +12,6 @@
     "${inputs.nixos-hardware}/raspberry-pi/common"
     "${inputs.nixos-hardware}/raspberry-pi/common/config-txt.nix"
     "${modulesPath}/installer/sd-card/sd-image.nix"
-    "${modulesPath}/profiles/base.nix"
   ];
 
   hardware = {
