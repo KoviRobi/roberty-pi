@@ -1,4 +1,12 @@
 {
+  modulesPath,
+  ...
+}:
+{
+  imports = [
+    "${modulesPath}/profiles/minimal.nix"
+  ];
+
   system.tools = {
     nixos-build-vms.enable = false;
     nixos-enter.enable = false;
