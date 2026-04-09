@@ -42,6 +42,10 @@
         defconfig = "rpi_arm64_defconfig";
         extraMeta.platforms = [ "aarch64-linux" ];
         filesToInstall = [ "u-boot.bin" ];
+        extraConfig = ''
+          CONFIG_BOOTDELAY=0
+          CONFIG_EFI_LOADER=n
+        '';
       };
 
       rpiboot =
