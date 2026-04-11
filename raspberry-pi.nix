@@ -11,6 +11,14 @@
     "${modulesPath}/profiles/base.nix"
   ];
 
+  hardware = {
+    # Set from sd-image.nix but we don't need all the hardware
+    enableAllHardware = lib.mkForce false;
+    firmware = [
+      pkgs.raspberrypiWirelessFirmware
+    ];
+  };
+
   boot = {
     loader = {
       grub.enable = false;
