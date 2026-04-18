@@ -12,6 +12,10 @@
     "${modulesPath}/profiles/headless.nix"
   ];
 
+  programs = {
+    nano.enable = false;
+  };
+
   nix.enable = false;
   system.tools = {
     nixos-build-vms.enable = false;
