@@ -112,6 +112,8 @@
           kernel=u-boot-arm64.bin
           # Probe the PCIe x1 connector even if DET_WAKE is low
           dtparam=pciex1
+          # Early boot UART
+          enable_rp1_uart=1
 
           [all]
           # Boot in 64-bit mode.
