@@ -1,5 +1,6 @@
 {
   inputs,
+  inputs',
   modulesPath,
   config,
   pkgs,
@@ -58,6 +59,21 @@
       "console=ttyAMA10,115200n8" # Debug header serial on Pi 5
       "panic=30"
     ];
+
+    initrd = {
+      includeDefaultModules = false;
+      kernelModules = [
+        "mmc_block"
+      ];
+    };
+
+    kernelPackages = pkgs.linuxPackagesFor (
+      inputs'.nixos-hardware.packages.rpi5-kernel.override {
+        argsOverride = {
+          enableCommonConfig = false;
+        };
+      }
+    );
   };
 
   # Build custom u-boot, nixpkgs currently only builds
