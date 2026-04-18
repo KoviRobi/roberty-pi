@@ -1,0 +1,30 @@
+From f35c8112c156183b54f34eb6a37b4cfba9cfcc92 Mon Sep 17 00:00:00 2001
+From: Kovacsics Robert <kovirobi@gmail.com>
+Date: Thu, 9 Apr 2026 18:54:43 +0100
+Subject: [PATCH] drivers/net/macb: Fix moved header asm/arch/clk.h
+
+That header is no longer preset, removing the include makes the compile
+fail due to missing declaration for `get_macb_pclk_rate`, which is
+declared in arch/arm/mach-at91/include/mach/clk.h.
+---
+ drivers/net/macb.c | 4 +++-
+ 1 file changed, 3 insertions(+), 1 deletion(-)
+
+diff --git a/drivers/net/macb.c b/drivers/net/macb.c
+index cbf5f60..e6eb5b1 100644
+--- a/drivers/net/macb.c
++++ b/drivers/net/macb.c
+@@ -38,7 +38,9 @@
+ #include <linux/mii.h>
+ #include <asm/io.h>
+ #include <linux/dma-mapping.h>
+-#include <asm/arch/clk.h>
++#if !defined(CONFIG_CLK)
++#include <mach/clk.h>
++#endif
+ #include <linux/errno.h>
+ 
+ #include "macb.h"
+-- 
+2.53.0
+

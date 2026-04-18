@@ -41,12 +41,18 @@
     (final: prev: {
       # Add a Raspberry Pi 5 u-boot
       ubootRaspberryPi5 = final.buildUBoot {
+        patches = [
+          ./patches/u-boot/0001-drivers-net-macb-Fix-moved-header-asm-arch-clk.h.patch
+        ];
         defconfig = "rpi_arm64_defconfig";
         extraMeta.platforms = [ "aarch64-linux" ];
         filesToInstall = [ "u-boot.bin" ];
         extraConfig = ''
           CONFIG_BOOTDELAY=0
           CONFIG_EFI_LOADER=n
+
+          CONFIG_MACB=y
+          CONFIG_CLK=y
         '';
       };
 
