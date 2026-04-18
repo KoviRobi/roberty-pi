@@ -4,6 +4,7 @@
   inputs = {
     flake-parts.url = "github:hercules-ci/flake-parts";
     nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
+    nixos-hardware.url = "github:NixOS/nixos-hardware";
   };
 
   outputs =
@@ -41,6 +42,7 @@
           legacyPackages = {
             roberty-pi-system = lib.nixosSystem {
               modules = [
+                inputs.nixos-hardware.nixosModules.raspberry-pi-5
                 ./raspberry-pi.nix
                 {
                   nixpkgs = {
