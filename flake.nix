@@ -55,6 +55,11 @@
                   };
                 }
               ];
+              # Allow taking inputs/inputs' (latter is architecture
+              # specific) in NixOS module files
+              specialArgs = {
+                inherit inputs inputs';
+              };
             };
           };
 
