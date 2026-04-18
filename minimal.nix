@@ -16,6 +16,8 @@
     nano.enable = false;
   };
 
+  environment.corePackages = lib.mkForce [ ];
+
   nix.enable = false;
   system.tools = {
     nixos-build-vms.enable = false;
