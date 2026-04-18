@@ -4,6 +4,7 @@
   inputs = {
     flake-parts.url = "github:hercules-ci/flake-parts";
     nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
+    nixos-hardware.url = "github:NixOS/nixos-hardware";
   };
 
   outputs =
@@ -52,6 +53,11 @@
                   };
                 }
               ];
+              # Allow taking inputs/inputs' (latter is architecture
+              # specific) in NixOS module files
+              specialArgs = {
+                inherit inputs inputs';
+              };
             };
           };
 
