@@ -12,6 +12,8 @@
   ];
 
   hardware = {
+    # Also include overlays (.dtbo) not just device trees (.dtb)
+    deviceTree.filter = "*.dtb*";
     # Set from sd-image.nix but we don't need all the hardware
     enableAllHardware = lib.mkForce false;
     firmware = [
@@ -122,6 +124,9 @@
           # Early boot UART
           enable_rp1_uart=1
 
+          [cm5]
+          dtoverlay=bcm2712d0
+
           [all]
           # Boot in 64-bit mode.
           arm_64bit=1
@@ -142,19 +147,17 @@
         # Add the config
         cp ${configTxt} firmware/config.txt
 
+        cp ${config.hardware.deviceTree.package}/broadcom/bcm2712-rpi-*.dtb firmware/
+        mkdir firmware/overlays
+        cp ${config.hardware.deviceTree.package}/overlays/bcm2712d0.dtbo firmware/overlays
+
         cp ${pkgs.ubootRaspberryPi5}/u-boot.bin firmware/u-boot-arm64.bin
-        cp ${pkgs.raspberrypifw}/share/raspberrypi/boot/bcm2712-d-rpi-5-b.dtb firmware/
-        cp ${pkgs.raspberrypifw}/share/raspberrypi/boot/bcm2712-rpi-5-b.dtb firmware/
-        cp ${pkgs.raspberrypifw}/share/raspberrypi/boot/bcm2712-rpi-500.dtb firmware/
-        cp ${pkgs.raspberrypifw}/share/raspberrypi/boot/bcm2712-rpi-cm5-cm4io.dtb firmware/
-        cp ${pkgs.raspberrypifw}/share/raspberrypi/boot/bcm2712-rpi-cm5-cm5io.dtb firmware/
-        cp ${pkgs.raspberrypifw}/share/raspberrypi/boot/bcm2712-rpi-cm5l-cm4io.dtb firmware/
-        cp ${pkgs.raspberrypifw}/share/raspberrypi/boot/bcm2712-rpi-cm5l-cm5io.dtb firmware/
-        cp ${pkgs.raspberrypifw}/share/raspberrypi/boot/bcm2712d0-rpi-5-b.dtb firmware/
       '';
+
+    # Use no-device-tree flag (-r) to use the firmware DTBs
     populateRootCommands = ''
       mkdir -p ./files/boot
-      ${config.boot.loader.generic-extlinux-compatible.populateCmd} -c ${config.system.build.toplevel} -d ./files/boot
+      ${config.boot.loader.generic-extlinux-compatible.populateCmd} -c ${config.system.build.toplevel} -d ./files/boot -r
     '';
   };
 }
