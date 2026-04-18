@@ -8,6 +8,7 @@
 {
   imports = [
     "${modulesPath}/profiles/minimal.nix"
+    "${modulesPath}/profiles/perlless.nix"
   ];
 
   nix.enable = false;
@@ -20,34 +21,38 @@
     nixos-rebuild.enable = false;
     nixos-version.enable = false;
   };
-  boot.postBootCommands =
-    # Overwrite the ones from <nixos/modules/installer/sd-card/sd-image.nix>
-    lib.mkForce (
-      let
-        expandOnBoot = lib.optionalString config.sdImage.expandOnBoot ''
-          # Figure out device names for the boot device and root filesystem.
-          rootPart=$(${pkgs.util-linux}/bin/findmnt -n -o SOURCE /)
-          bootDevice=$(lsblk -npo PKNAME $rootPart)
-          partNum=$(lsblk -npo MAJ:MIN $rootPart | ${pkgs.gawk}/bin/awk -F: '{print $2}')
 
-          # Resize the root partition and the filesystem to fit the disk
-          echo ",+," | sfdisk -N$partNum --no-reread $bootDevice
-          ${pkgs.parted}/bin/partprobe
-          ${pkgs.e2fsprogs}/bin/resize2fs $rootPart
-        '';
-        inherit (config.sdImage) nixPathRegistrationFile;
-      in
-      ''
-        # On the first boot do some maintenance tasks
-        if [ -f ${nixPathRegistrationFile} ]; then
-          set -euo pipefail
-          set -x
+  boot = {
+    initrd.systemd.tpm2.enable = false;
+    postBootCommands =
+      # Overwrite the ones from <nixos/modules/installer/sd-card/sd-image.nix>
+      lib.mkForce (
+        let
+          expandOnBoot = lib.optionalString config.sdImage.expandOnBoot ''
+            # Figure out device names for the boot device and root filesystem.
+            rootPart=$(${pkgs.util-linux}/bin/findmnt -n -o SOURCE /)
+            bootDevice=$(lsblk -npo PKNAME $rootPart)
+            partNum=$(lsblk -npo MAJ:MIN $rootPart | ${pkgs.gawk}/bin/awk -F: '{print $2}')
 
-          ${expandOnBoot}
+            # Resize the root partition and the filesystem to fit the disk
+            echo ",+," | sfdisk -N$partNum --no-reread $bootDevice
+            ${pkgs.parted}/bin/partprobe
+            ${pkgs.e2fsprogs}/bin/resize2fs $rootPart
+          '';
+          inherit (config.sdImage) nixPathRegistrationFile;
+        in
+        ''
+          # On the first boot do some maintenance tasks
+          if [ -f ${nixPathRegistrationFile} ]; then
+            set -euo pipefail
+            set -x
 
-          # Prevents this from running on later boots.
-          rm -f ${nixPathRegistrationFile}
-        fi
-      ''
-    );
+            ${expandOnBoot}
+
+            # Prevents this from running on later boots.
+            rm -f ${nixPathRegistrationFile}
+          fi
+        ''
+      );
+  };
 }
