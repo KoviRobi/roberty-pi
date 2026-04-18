@@ -31,6 +31,7 @@
 
     kernelParams = [
       "console=ttyAMA10,115200n8" # Debug header serial on Pi 5
+      "panic=30"
     ];
   };
 
