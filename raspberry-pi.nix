@@ -71,6 +71,56 @@
       inputs'.nixos-hardware.packages.rpi5-kernel.override {
         argsOverride = {
           enableCommonConfig = false;
+          structuredExtraConfig = with lib.kernel; {
+            # Networking support
+            AF_RXRPC = no;
+            CAIF = no;
+            CAN = no;
+            HAMRADIO = no;
+            KCM = no;
+            NFC = no;
+            # Device Drivers
+            ATA = no;
+            COMEDI = no;
+            FPGA = no;
+            FSI = no;
+            GNSS = no;
+            GREYBUS = no;
+            IIO = no;
+            INFINIBAND = no;
+            IPACK_BUS = no;
+            MCB = no;
+            MOST = no;
+            NTB = no;
+            PARPORT = no;
+            PCCARD = no;
+            PECI = no;
+            RAPIDIO = no;
+            SIOX = no;
+            SLIMBUS = no;
+            USB4 = no;
+            VFIO = no;
+            # File systems
+            AFS_FS = no;
+            BCACBEFS_FS = no;
+            CEPH_FS = no;
+            CODA_FS = no;
+            F2FS_FS = no;
+            GFS2_FS = no;
+            JFS_FS = no;
+            MISC_FILESYSTEMS = no;
+            NFSD = no;
+            NILFS2_FS = no;
+            OCFS2_FS = no;
+            REISERFS_FS = no;
+            XFS_FS = no;
+            UNICODE_NORMALIZATION_SELFTEST = no;
+            # Kernel hacking
+            KUNIT = no;
+            NOTIFIER_ERROR_INJECTION = no;
+            RUNTIME_TESTING_MENU = no;
+            XZ_DEC_TEST = no;
+          };
         };
       }
     );
