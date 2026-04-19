@@ -15,6 +15,24 @@
   programs = {
     nano.enable = false;
   };
+  security.pam.services.login.updateWtmp = lib.mkForce false;
+
+  nixpkgs.overlays = [
+    # Final is the recursive/closure pkgs, prev is the non-recursive pkgs
+    (final: prev: {
+      util-linux = prev.util-linux.override {
+        fetchurl = prev.stdenv.fetchurlBoot;
+        cryptsetupSupport = false;
+        nlsSupport = false;
+        ncursesSupport = false;
+        pamSupport = false;
+        shadowSupport = false;
+        systemdSupport = false;
+        translateManpages = false;
+        withLastlog = false;
+      };
+    })
+  ];
 
   environment.corePackages = lib.mkForce [ ];
 
