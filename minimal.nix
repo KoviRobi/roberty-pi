@@ -34,6 +34,8 @@
     })
   ];
 
+  systemd.package = pkgs.systemdMinimal;
+
   environment.corePackages = lib.mkForce [ ];
 
   nix.enable = false;
