@@ -58,6 +58,8 @@
     kernelParams = [
       "console=ttyAMA10,115200n8" # Debug header serial on Pi 5
       "panic=30"
+      # For debugging boot errors
+      "debug.shell_on_fail"
     ];
 
     initrd = {
