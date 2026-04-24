@@ -45,6 +45,7 @@
                 ./minimal.nix
                 ./raspberry-pi.nix
                 {
+                  users.users.root.initialPassword = "root";
                   nixpkgs = {
                     buildPlatform = system;
                     hostPlatform = "aarch64-linux";
