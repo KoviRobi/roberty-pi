@@ -44,6 +44,7 @@
               modules = [
                 ./minimal.nix
                 ./raspberry-pi.nix
+                ./wifi-ap.nix
                 {
                   users.users.root.initialPassword = "root";
                   nixpkgs = {
